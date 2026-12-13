@@ -7,7 +7,7 @@
 static SDL_Window *window = NULL;
 static SDL_Renderer *renderer = NULL;
 
-static char[] typed;
+static char typed[] = "Hello World";
 
 /* This function runs once at startup. */
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
@@ -24,8 +24,6 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
         return SDL_APP_FAILURE;
     }
     SDL_SetRenderLogicalPresentation(renderer, 640, 480, SDL_LOGICAL_PRESENTATION_LETTERBOX);
-
-    typed = "Hello World!";
 
     return SDL_APP_CONTINUE;  /* carry on with the program! */
 }
@@ -50,7 +48,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     SDL_RenderClear(renderer);  /* start with a blank canvas. */
 
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);  /* white, full alpha */
-    SDL_RenderDebugText(renderer, 272, 100, typed);
+    SDL_RenderDebugText(renderer, 272, 100, "%s\n" typed);
 
     /* put the newly-cleared rendering on the screen. */
     SDL_RenderPresent(renderer);
