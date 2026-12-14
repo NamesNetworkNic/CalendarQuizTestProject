@@ -48,7 +48,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     SDL_RenderClear(renderer);  /* start with a blank canvas. */
 
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);  /* white, full alpha */
-    SDL_RenderDebugText(renderer, 272, 100, "%s\n" typed);
+    SDL_RenderDebugText(renderer, 272, 100, ("%s\n", typed));
 
     /* put the newly-cleared rendering on the screen. */
     SDL_RenderPresent(renderer);
