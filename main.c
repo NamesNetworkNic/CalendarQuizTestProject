@@ -7,7 +7,8 @@
 static SDL_Window *window = NULL;
 static SDL_Renderer *renderer = NULL;
 
-static char typed[] = "Hello World";
+const int textSize = 64;
+static char typed[textSize] = "Hello World";
 
 /* This function runs once at startup. */
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
@@ -38,7 +39,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
     if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
         /* Set the text area and start text input */
         bool text_input_complete = false;
-        char text[1024] = { 0 };
+        char text[textSize] = { 0 };
         SDL_Rect area = { 272, 50, 300, 100 };
         int cursor = 0;
         SDL_SetTextInputArea(window, &area, cursor);
@@ -58,10 +59,13 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
                 } else if (e.type == SDL_EVENT_TEXT_INPUT) {
                 SDL_strlcat(text, e.text.text, sizeof(text));
                 }
-            typed[0] = e.text.text[0];
             }
+        SDL_SetTextInputArea(window, &area, cursor);
         }
-    SDL_SetTextInputArea(window, &area, cursor);
+
+        for (int i = 0; i < textSize; i++){
+            typed[i] = text[i];
+        }
     }
 
     return SDL_APP_CONTINUE;  /* carry on with the program! */
