@@ -10,12 +10,12 @@ static SDL_Renderer *renderer = NULL;
 const int textSize = 64;
 static char typed[textSize] = "Hello World";
 
-void Render_Text(){
+void Render_Text(int r, int g, int b){
     /* as you can see from this, rendering draws over whatever was drawn before it. */
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);  /* black, full alpha */
     SDL_RenderClear(renderer);  /* start with a blank canvas. */
 
-    SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);  /* white, full alpha */
+    SDL_SetRenderDrawColor(renderer, r, g, b, SDL_ALPHA_OPAQUE);  /* white, full alpha */
     SDL_RenderDebugText(renderer, 272, 100, ("%s", typed));
 
     /* put the newly-cleared rendering on the screen. */
@@ -25,11 +25,13 @@ void Render_Text(){
 void Activate_Input_Field(){
     /* Set the text area and start text input */
     bool text_input_complete = false;
+    bool highlight = true;
     char text[textSize] = { 0 };
     SDL_Rect area = { 272, 50, 300, 100 };
     int cursor = 0;
     SDL_SetTextInputArea(window, &area, cursor);
     SDL_StartTextInput(window);
+    Render_Text(0, 0, 255);
 
     while (!text_input_complete) {
         SDL_Event e;
@@ -41,16 +43,18 @@ void Activate_Input_Field(){
                     SDL_StopTextInput(window);
                     text_input_complete = true;
                 }
+                highlight = false;
                 /* Handle arrow keys, etc. */
             } else if (e.type == SDL_EVENT_TEXT_INPUT) {
             SDL_strlcat(text, e.text.text, sizeof(text));
             }
         }
-    for (int i = 0; i < textSize; i++){
-        typed[i] = text[i];
+    if (!highlight){
+        for (int i = 0; i < textSize; i++){
+            typed[i] = text[i];
+        }
+    Render_Text(255, 255, 255);
     }
-    Render_Text();
-
     SDL_SetTextInputArea(window, &area, cursor);
     }
 }
@@ -93,7 +97,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     const int charsize = SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE;
 
-    Render_Text();
+    Render_Text(255, 255, 255);
 
     return SDL_APP_CONTINUE;  /* carry on with the program! */
 }
