@@ -50,7 +50,6 @@ void Activate_Input_Field()
                 {
                     SDL_StopTextInput(window);
                     text_input_complete = true;
-                    Render_Text(255, 255, 255);
                 }
                 else
                 {
@@ -113,7 +112,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
 /* This function runs once per frame, and is the heart of the program. */
 SDL_AppResult SDL_AppIterate(void *appstate)
 {
-    Render_Text(255, 255, 255);
+    Render_Text(250, 200, 200);
 
     return SDL_APP_CONTINUE;  /* carry on with the program! */
 }
