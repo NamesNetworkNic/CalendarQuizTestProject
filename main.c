@@ -35,6 +35,35 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
         return SDL_APP_SUCCESS;  /* end the program, reporting success to the OS. */
     }
 
+    if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+        /* Set the text area and start text input */
+        bool text_input_complete = false;
+        char text[1024] = { 0 };
+        SDL_Rect area = { 272, 50, 300, 100 };
+        int cursor = 0;
+        SDL_SetTextInputArea(window, &area, cursor);
+        SDL_StartTextInput(window);
+
+        while (!text_input_complete) {
+            SDL_Event e;
+            while (SDL_PollEvent(&e)) {
+                /* user has pressed a key? */
+                if (e.type == SDL_EVENT_KEY_DOWN) {
+                    /* the pressed key was Escape or Return? */
+                    if (e.key.key == SDLK_ESCAPE || e.key.key == SDLK_RETURN) {
+                        SDL_StopTextInput(window);
+                        text_input_complete = true;
+                    }
+                    /* Handle arrow keys, etc. */
+                } else if (e.type == SDL_EVENT_TEXT_INPUT) {
+                SDL_strlcat(text, e.text.text, sizeof(text));
+                }
+            typed[0] = e.text.text[0];
+            }
+        }
+    SDL_SetTextInputArea(window, &area, cursor);
+    }
+
     return SDL_APP_CONTINUE;  /* carry on with the program! */
 }
 
