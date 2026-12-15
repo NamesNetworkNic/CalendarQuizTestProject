@@ -10,7 +10,10 @@ static SDL_Renderer *renderer = NULL;
 const int textSize = 64;
 static char typed[textSize] = "Hello World";
 
-void Render_Text(int r, int g, int b){
+void Render_Text(Uint8 r, Uint8 g, Uint8 b)
+{
+    const int charsize = SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE;
+
     /* as you can see from this, rendering draws over whatever was drawn before it. */
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);  /* black, full alpha */
     SDL_RenderClear(renderer);  /* start with a blank canvas. */
@@ -22,7 +25,8 @@ void Render_Text(int r, int g, int b){
     SDL_RenderPresent(renderer);
 }
 
-void Activate_Input_Field(){
+void Activate_Input_Field()
+{
     /* Set the text area and start text input */
     bool text_input_complete = false;
     bool highlight = true;
@@ -33,29 +37,39 @@ void Activate_Input_Field(){
     SDL_StartTextInput(window);
     Render_Text(0, 0, 255);
 
-    while (!text_input_complete) {
+    while (!text_input_complete)
+    {
         SDL_Event e;
-        while (SDL_PollEvent(&e)) {
+        while (SDL_PollEvent(&e))
+        {
             /* user has pressed a key? */
-            if (e.type == SDL_EVENT_KEY_DOWN) {
+            if (e.type == SDL_EVENT_KEY_DOWN)
+            {
                 /* the pressed key was Escape or Return? */
-                if (e.key.key == SDLK_ESCAPE || e.key.key == SDLK_RETURN) {
+                if (e.key.key == SDLK_ESCAPE || e.key.key == SDLK_RETURN)
+                {
                     SDL_StopTextInput(window);
                     text_input_complete = true;
+                    Render_Text(255, 255, 255);
                 }
-                highlight = false;
-                /* Handle arrow keys, etc. */
-            } else if (e.type == SDL_EVENT_TEXT_INPUT) {
-            SDL_strlcat(text, e.text.text, sizeof(text));
+                else
+                {
+                    highlight = false;
+                }
+            }   /* Handle arrow keys, etc. */
+            else if (e.type == SDL_EVENT_TEXT_INPUT)
+            {
+                SDL_strlcat(text, e.text.text, sizeof(text));
             }
         }
-    if (!highlight){
-        for (int i = 0; i < textSize; i++){
-            typed[i] = text[i];
+
+        if (!highlight)
+        {
+            for (int i = 0; i < textSize; i++) { typed[i] = text[i]; }
+            Render_Text(255, 255, 255);
         }
-    Render_Text(255, 255, 255);
-    }
-    SDL_SetTextInputArea(window, &area, cursor);
+
+        SDL_SetTextInputArea(window, &area, cursor);
     }
 }
 
@@ -64,12 +78,14 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 {
     SDL_SetAppMetadata("Example Renderer Clear", "1.0", "com.example.renderer-clear");
 
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
+    if (!SDL_Init(SDL_INIT_VIDEO))
+    {
         SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
 
-    if (!SDL_CreateWindowAndRenderer("examples/renderer/clear", 640, 480, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
+    if (!SDL_CreateWindowAndRenderer("examples/renderer/clear", 640, 480, SDL_WINDOW_RESIZABLE, &window, &renderer))
+    {
         SDL_Log("Couldn't create window/renderer: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
@@ -81,11 +97,13 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 /* This function runs when a new event (mouse input, keypresses, etc) occurs. */
 SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
 {
-    if (event->type == SDL_EVENT_QUIT) {
+    if (event->type == SDL_EVENT_QUIT)
+    {
         return SDL_APP_SUCCESS;  /* end the program, reporting success to the OS. */
     }
 
-    if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+    if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+    {
         Activate_Input_Field();
     }
 
@@ -95,8 +113,6 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
 /* This function runs once per frame, and is the heart of the program. */
 SDL_AppResult SDL_AppIterate(void *appstate)
 {
-    const int charsize = SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE;
-
     Render_Text(255, 255, 255);
 
     return SDL_APP_CONTINUE;  /* carry on with the program! */
