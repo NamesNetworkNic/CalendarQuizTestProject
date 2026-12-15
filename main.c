@@ -10,6 +10,51 @@ static SDL_Renderer *renderer = NULL;
 const int textSize = 64;
 static char typed[textSize] = "Hello World";
 
+void Render_Text(){
+    /* as you can see from this, rendering draws over whatever was drawn before it. */
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);  /* black, full alpha */
+    SDL_RenderClear(renderer);  /* start with a blank canvas. */
+
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);  /* white, full alpha */
+    SDL_RenderDebugText(renderer, 272, 100, ("%s", typed));
+
+    /* put the newly-cleared rendering on the screen. */
+    SDL_RenderPresent(renderer);
+}
+
+void Activate_Input_Field(){
+    /* Set the text area and start text input */
+    bool text_input_complete = false;
+    char text[textSize] = { 0 };
+    SDL_Rect area = { 272, 50, 300, 100 };
+    int cursor = 0;
+    SDL_SetTextInputArea(window, &area, cursor);
+    SDL_StartTextInput(window);
+
+    while (!text_input_complete) {
+        SDL_Event e;
+        while (SDL_PollEvent(&e)) {
+            /* user has pressed a key? */
+            if (e.type == SDL_EVENT_KEY_DOWN) {
+                /* the pressed key was Escape or Return? */
+                if (e.key.key == SDLK_ESCAPE || e.key.key == SDLK_RETURN) {
+                    SDL_StopTextInput(window);
+                    text_input_complete = true;
+                }
+                /* Handle arrow keys, etc. */
+            } else if (e.type == SDL_EVENT_TEXT_INPUT) {
+            SDL_strlcat(text, e.text.text, sizeof(text));
+            }
+        }
+    for (int i = 0; i < textSize; i++){
+        typed[i] = text[i];
+    }
+    Render_Text();
+
+    SDL_SetTextInputArea(window, &area, cursor);
+    }
+}
+
 /* This function runs once at startup. */
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 {
@@ -37,35 +82,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
     }
 
     if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-        /* Set the text area and start text input */
-        bool text_input_complete = false;
-        char text[textSize] = { 0 };
-        SDL_Rect area = { 272, 50, 300, 100 };
-        int cursor = 0;
-        SDL_SetTextInputArea(window, &area, cursor);
-        SDL_StartTextInput(window);
-
-        while (!text_input_complete) {
-            SDL_Event e;
-            while (SDL_PollEvent(&e)) {
-                /* user has pressed a key? */
-                if (e.type == SDL_EVENT_KEY_DOWN) {
-                    /* the pressed key was Escape or Return? */
-                    if (e.key.key == SDLK_ESCAPE || e.key.key == SDLK_RETURN) {
-                        SDL_StopTextInput(window);
-                        text_input_complete = true;
-                    }
-                    /* Handle arrow keys, etc. */
-                } else if (e.type == SDL_EVENT_TEXT_INPUT) {
-                SDL_strlcat(text, e.text.text, sizeof(text));
-                }
-            }
-        SDL_SetTextInputArea(window, &area, cursor);
-        }
-
-        for (int i = 0; i < textSize; i++){
-            typed[i] = text[i];
-        }
+        Activate_Input_Field();
     }
 
     return SDL_APP_CONTINUE;  /* carry on with the program! */
@@ -76,15 +93,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 {
     const int charsize = SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE;
 
-    /* as you can see from this, rendering draws over whatever was drawn before it. */
-    SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);  /* black, full alpha */
-    SDL_RenderClear(renderer);  /* start with a blank canvas. */
-
-    SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);  /* white, full alpha */
-    SDL_RenderDebugText(renderer, 272, 100, ("%s", typed));
-
-    /* put the newly-cleared rendering on the screen. */
-    SDL_RenderPresent(renderer);
+    Render_Text();
 
     return SDL_APP_CONTINUE;  /* carry on with the program! */
 }
