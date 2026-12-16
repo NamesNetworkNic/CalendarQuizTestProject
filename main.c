@@ -30,7 +30,6 @@ void Activate_Input_Field()
     /* Set the text area and start text input */
     bool text_input_complete = false;
     bool highlight = true;
-    char text[textSize] = { 0 };
     SDL_Rect area = { 272, 50, 300, 100 };
     int cursor = 0;
     SDL_SetTextInputArea(window, &area, cursor);
@@ -51,21 +50,18 @@ void Activate_Input_Field()
                     SDL_StopTextInput(window);
                     text_input_complete = true;
                 }
-                else
-                {
-                    highlight = false;
-                }
             }   /* Handle arrow keys, etc. */
             else if (e.type == SDL_EVENT_TEXT_INPUT)
             {
-                SDL_strlcat(text, e.text.text, sizeof(text));
+                if (highlight)
+                {
+                    memset(typed, 0, sizeof typed);
+                    highlight = false;
+                }
+                
+                SDL_strlcat(typed, e.text.text, sizeof(typed));
+                Render_Text(255, 255, 255);
             }
-        }
-
-        if (!highlight)
-        {
-            for (int i = 0; i < textSize; i++) { typed[i] = text[i]; }
-            Render_Text(255, 255, 255);
         }
 
         SDL_SetTextInputArea(window, &area, cursor);
