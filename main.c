@@ -1,4 +1,5 @@
 
+#include <SDL3/SDL_keycode.h>
 #define SDL_MAIN_USE_CALLBACKS 1  /* use the callbacks instead of main() */
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -50,12 +51,13 @@ void Activate_Input_Field()
                     SDL_StopTextInput(window);
                     text_input_complete = true;
                 }
-                else if (e.key.key == SDLK_DELETE) // Key not detected?
+                else if (e.key.key == SDLK_BACKSPACE) // Key not detected?
                 {
                     if (highlight) // DUPLICATE
                     {
                         memset(typed, 0, sizeof typed);
                         highlight = false;
+                        Render_Text(255, 255, 255);
                     }
                 }
             }   /* Handle arrow keys, etc. */
