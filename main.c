@@ -50,6 +50,14 @@ void Activate_Input_Field()
                     SDL_StopTextInput(window);
                     text_input_complete = true;
                 }
+                else if (e.key.key == SDLK_DELETE) // Key not detected?
+                {
+                    if (highlight) // DUPLICATE
+                    {
+                        memset(typed, 0, sizeof typed);
+                        highlight = false;
+                    }
+                }
             }   /* Handle arrow keys, etc. */
             else if (e.type == SDL_EVENT_TEXT_INPUT)
             {
